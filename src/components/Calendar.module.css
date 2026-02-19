@@ -1,0 +1,36 @@
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.calendarGrid div {
+  padding: 20px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.weekdayHeader {
+  font-weight: bold;
+  background-color: #f5f5f5;
+}
+
+.weekday {
+  padding: 10px;
+  text-align: center;
+  border: 1px solid #ddd;
+}
+
+.calendarHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.calendarHeader button {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 16px;
+}
