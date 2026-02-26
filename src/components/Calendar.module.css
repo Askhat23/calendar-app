@@ -34,3 +34,31 @@
   cursor: pointer;
   font-size: 16px;
 }
+
+.calendarDay {
+  padding: 20px;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.today {
+  background-color: rgb(69, 137, 221);
+  color: red;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+.selected {
+  background-color: rgba(40, 60, 158, 0.501);
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+.event {
+  font-size: 0.7rem;
+  background-color: #3b82f6;
+  color: white;
+  padding: 2px 4px;
+  border-radius: 4px;
+  margin-top: 2px;
+}
