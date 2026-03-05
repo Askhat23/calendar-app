@@ -15,13 +15,19 @@ function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
 
-  /* adding state for events and losding them into local storage */
+  /* add event modal */
+  const [showModal, setShowModal] = useState(false);
+  const [selectedDay, setSelectedDay] = useState(null);
+  const [eventText, setEventText] = useState('');
+  const [eventColor, setEventColor] = useState('#3b82f6');
+
+  /* add state for events and losding them into local storage */
   const [events, setEvents] = useState(() => {
     const savedEvents = localStorage.getItem('calendarEvents');
     return savedEvents ? JSON.parse(savedEvents) : {};
   });
 
-  /* saving events in local storage */
+  /* save events in local storage */
   useEffect(() => {
     try {
       localStorage.setItem('calendarEvents', JSON.stringify(events));
@@ -51,27 +57,21 @@ function Calendar() {
   /* Gives the current day. Used for highlighting the current day. */
   const today = new Date();
 
-  /* function for handling events */
-  const handleAddEvent = (day) => {
-    const text = prompt('Enter event');
+  /* function for events modal and choosing event color */
+  const openModal = (day) => {
+    setSelectedDay(day);
+    setShowModal(true);
+  };
 
-    if (!text) return;
+  const saveEvent = () => {
+    setEventColor('#3b82f6');
+    if (!eventText) return;
 
-    const formattedDate = format(day, 'yyyy-MM-dd');
-
-    const colors = [
-      '#3b82f6', // blue
-      '#22c55e', // green
-      '#f97316', // orange
-      '#e11d48', // red
-      '#8b5cf6', // purple
-    ];
-
-    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    const formattedDate = format(selectedDay, 'yyyy-MM-dd');
 
     const newEvent = {
-      text,
-      color: randomColor,
+      text: eventText,
+      color: eventColor,
     };
 
     setEvents((prevEvents) => {
@@ -82,6 +82,8 @@ function Calendar() {
         [formattedDate]: [...dayEvents, newEvent],
       };
     });
+    setEventText('');
+    setShowModal(false);
   };
 
   /* function for deleting events */
@@ -113,7 +115,6 @@ function Calendar() {
         <h2>{format(currentDate, 'MMMM yyyy')}</h2>
         <button onClick={nextMonth}>➡</button>
       </div>
-
       {/* Weekday Labels */}
       <div className={`${styles.calendarGrid} weekdayHeader`}>
         {weekDays.map((day) => (
@@ -125,7 +126,6 @@ function Calendar() {
           </div>
         ))}
       </div>
-
       {/* Calendar Days */}
       <div className={styles.calendarGrid}>
         {emptyDays.map((_, index) => (
@@ -141,7 +141,7 @@ function Calendar() {
               key={day}
               onClick={() => {
                 setSelectedDate(day);
-                handleAddEvent(day);
+                openModal(day);
               }}
               className={`${styles.calendarDay} ${isToday ? styles.today : ''} ${isSelected ? styles.selected : ''}`}
             >
@@ -172,6 +172,48 @@ function Calendar() {
           );
         })}
       </div>
+      {/* add events modal */}
+      {showModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>Add Event</h3>
+
+            <input
+              type="text"
+              placeholder="Event name"
+              value={eventText}
+              onChange={(e) => setEventText(e.target.value)}
+              className={styles.modalInput}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') saveEvent();
+              }}
+            />
+            <div className={styles.colorPicker}>
+              <p>Choose color:</p>
+
+              <div className={styles.colors}>
+                {['#3b82f6', '#22c55e', '#f97316', '#e11d48', '#8b5cf6'].map(
+                  (color) => (
+                    <div
+                      key={color}
+                      className={`${styles.colorOption} ${
+                        eventColor === color ? styles.selectedColor : ''
+                      }`}
+                      style={{ backgroundColor: color }}
+                      onClick={() => setEventColor(color)}
+                    />
+                  ),
+                )}
+              </div>
+            </div>
+
+            <div className={styles.modalButtons}>
+              <button onClick={saveEvent}>Add</button>
+              <button onClick={() => setShowModal(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
