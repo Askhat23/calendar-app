@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   format,
   startOfMonth,
@@ -14,7 +14,21 @@ import styles from './Calendar.module.css';
 function Calendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
-  const [events, setEvents] = useState({});
+
+  /* adding state for events and losding them into local storage */
+  const [events, setEvents] = useState(() => {
+    const savedEvents = localStorage.getItem('calendarEvents');
+    return savedEvents ? JSON.parse(savedEvents) : {};
+  });
+
+  /* saving events in local storage */
+  useEffect(() => {
+    try {
+      localStorage.setItem('calendarEvents', JSON.stringify(events));
+    } catch (error) {
+      console.error('Error saving events:', error);
+    }
+  }, [events]);
 
   /* for days rendering */
   const start = startOfMonth(currentDate);
@@ -51,6 +65,28 @@ function Calendar() {
       return {
         ...prevEvents,
         [formattedDate]: [...dayEvents, eventText],
+      };
+    });
+  };
+
+  /* function for deleting events */
+  const handleDeleteEvent = (day, indexToDelete) => {
+    const formattedDate = format(day, 'yyyy-MM-dd');
+
+    setEvents((prevEvents) => {
+      const dayEvents = prevEvents[formattedDate] || [];
+      const updatedDayEvents = dayEvents.filter(
+        (_, index) => index !== indexToDelete,
+      );
+
+      if (updatedDayEvents.length === 0) {
+        const { [formattedDate]: _, ...rest } = prevEvents;
+        return rest;
+      }
+
+      return {
+        ...prevEvents,
+        [formattedDate]: updatedDayEvents,
       };
     });
   };
@@ -103,7 +139,17 @@ function Calendar() {
                   key={index}
                   className={styles.event}
                 >
-                  {event}
+                  <span>{event}</span>
+
+                  <button
+                    className={styles.deleteButton}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeleteEvent(day, index);
+                    }}
+                  >
+                    ❌
+                  </button>
                 </div>
               ))}
             </div>
