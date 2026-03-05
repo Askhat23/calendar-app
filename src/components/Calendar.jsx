@@ -53,18 +53,33 @@ function Calendar() {
 
   /* function for handling events */
   const handleAddEvent = (day) => {
-    const eventText = prompt('Enter event');
+    const text = prompt('Enter event');
 
-    if (!eventText) return;
+    if (!text) return;
 
     const formattedDate = format(day, 'yyyy-MM-dd');
+
+    const colors = [
+      '#3b82f6', // blue
+      '#22c55e', // green
+      '#f97316', // orange
+      '#e11d48', // red
+      '#8b5cf6', // purple
+    ];
+
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+
+    const newEvent = {
+      text,
+      color: randomColor,
+    };
 
     setEvents((prevEvents) => {
       const dayEvents = prevEvents[formattedDate] || [];
 
       return {
         ...prevEvents,
-        [formattedDate]: [...dayEvents, eventText],
+        [formattedDate]: [...dayEvents, newEvent],
       };
     });
   };
@@ -138,8 +153,9 @@ function Calendar() {
                 <div
                   key={index}
                   className={styles.event}
+                  style={{ backgroundColor: event.color }}
                 >
-                  <span>{event}</span>
+                  <span className={styles.eventText}>{event.text}</span>
 
                   <button
                     className={styles.deleteButton}
@@ -148,7 +164,7 @@ function Calendar() {
                       handleDeleteEvent(day, index);
                     }}
                   >
-                    ❌
+                    ×
                   </button>
                 </div>
               ))}
