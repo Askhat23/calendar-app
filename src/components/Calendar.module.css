@@ -81,21 +81,6 @@
   color: white;
 }
 
-.deleteButton {
-  background: transparent;
-  border: none;
-  color: darkslategray;
-  cursor: pointer;
-
-  font-size: 0.9rem;
-  margin-left: 4px;
-  opacity: 0.7;
-}
-
-.deleteButton:hover {
-  opacity: 1;
-}
-
 .modalOverlay {
   position: fixed;
   top: 0;
@@ -149,4 +134,60 @@
 
 .selectedColor {
   outline: 2px solid black;
+}
+
+.moreEvents {
+  font-size: 0.7rem;
+  color: #555;
+  margin-top: 2px;
+  cursor: pointer;
+}
+
+.moreEvents:hover {
+  text-decoration: underline;
+}
+
+.modal {
+  animation: modalPop 0.2s ease;
+}
+
+@keyframes modalPop {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.deleteButton {
+  background: transparent;
+  border: none;
+  color: darkslategray;
+  cursor: pointer;
+
+  font-size: 0.9rem;
+  margin-left: 4px;
+  opacity: 0.7;
+}
+
+.deleteButton:hover {
+  opacity: 1;
+}
+
+.eventButtons {
+  display: flex;
+  gap: 6px;
+}
+
+.editButton {
+  border: none;
+  background: white;
+  color: black;
+  padding: 2px 6px;
+  font-size: 12px;
+  border-radius: 4px;
+  cursor: pointer;
 }

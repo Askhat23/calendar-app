@@ -21,11 +21,70 @@ function Calendar() {
   const [eventText, setEventText] = useState('');
   const [eventColor, setEventColor] = useState('#3b82f6');
 
-  /* add state for events and losding them into local storage */
+  /* show All Events modal state */
+  const [showAllEvents, setShowAllEvents] = useState(false);
+
+  /* add state for events and loading them into local storage */
   const [events, setEvents] = useState(() => {
     const savedEvents = localStorage.getItem('calendarEvents');
     return savedEvents ? JSON.parse(savedEvents) : {};
   });
+
+  /* state for events editing */
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+
+  /* function to open Edit modal */
+  const openEditModal = (day, event, index) => {
+    setSelectedDay(day);
+    setEditingIndex(index);
+    setEventText(event.text);
+    setEventColor(event.color);
+    setShowEditModal(true);
+  };
+
+  /* function to open All Events List */
+  const openEventsList = (day) => {
+    setSelectedDay(day);
+    setShowAllEvents(true);
+  };
+
+  /* function to update events */
+  const updateEvent = () => {
+    const formattedDate = format(selectedDay, 'yyyy-MM-dd');
+
+    setEvents((prevEvents) => {
+      const updatedEvents = [...prevEvents[formattedDate]];
+
+      updatedEvents[editingIndex] = {
+        text: eventText,
+        color: eventColor,
+      };
+
+      return {
+        ...prevEvents,
+        [formattedDate]: updatedEvents,
+      };
+    });
+
+    setShowEditModal(false);
+
+    // reset edit state
+    setEditingIndex(null);
+    setEventText('');
+    setEventColor('#3b82f6');
+  };
+
+  /* delete from edit modal */
+  const deleteEditingEvent = () => {
+    handleDeleteEvent(selectedDay, editingIndex);
+    setShowEditModal(false);
+
+    // reset edit state
+    setEditingIndex(null);
+    setEventText('');
+    setEventColor('#3b82f6');
+  };
 
   /* save events in local storage */
   useEffect(() => {
@@ -136,6 +195,13 @@ function Calendar() {
           const isToday = isSameDay(day, today);
           const isSelected = selectedDate && isSameDay(day, selectedDate);
 
+          /* limiting visible events */
+          const formattedDate = format(day, 'yyyy-MM-dd');
+          const dayEvents = events[formattedDate] || [];
+
+          const visibleEvents = dayEvents.slice(0, 2);
+          const remainingEvents = dayEvents.length - 2;
+
           return (
             <div
               key={day}
@@ -148,12 +214,16 @@ function Calendar() {
               {/*renders the day number*/}
               {format(day, 'd')}
 
-              {/*renders events to the day*/}
-              {events[format(day, 'yyyy-MM-dd')]?.map((event, index) => (
+              {/*renders events to the day. render only two events*/}
+              {visibleEvents.map((event, index) => (
                 <div
                   key={index}
                   className={styles.event}
                   style={{ backgroundColor: event.color }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEditModal(day, event, index);
+                  }}
                 >
                   <span className={styles.eventText}>{event.text}</span>
 
@@ -168,6 +238,17 @@ function Calendar() {
                   </button>
                 </div>
               ))}
+              {remainingEvents > 0 && (
+                <div
+                  className={styles.moreEvents}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openEventsList(day);
+                  }}
+                >
+                  + {remainingEvents} more
+                </div>
+              )}
             </div>
           );
         })}
@@ -210,6 +291,87 @@ function Calendar() {
             <div className={styles.modalButtons}>
               <button onClick={saveEvent}>Add</button>
               <button onClick={() => setShowModal(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Create “All Events” Modal */}
+      {showAllEvents && selectedDay && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>Events for {format(selectedDay, 'MMMM d')}</h3>
+
+            {(events[format(selectedDay, 'yyyy-MM-dd')] || []).map(
+              (event, index) => (
+                <div
+                  key={index}
+                  className={styles.event}
+                  style={{ backgroundColor: event.color }}
+                >
+                  <span>{event.text}</span>
+
+                  <div className={styles.eventButtons}>
+                    <button
+                      className={styles.editButton}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openEditModal(selectedDay, event, index);
+                        setShowAllEvents(false);
+                      }}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className={styles.deleteButton}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteEvent(selectedDay, index);
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              ),
+            )}
+
+            <button onClick={() => setShowAllEvents(false)}>Close</button>
+          </div>
+        </div>
+      )}
+      {/* add edit modal */}
+      {showEditModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>Edit Event</h3>
+
+            <input
+              type="text"
+              value={eventText}
+              onChange={(e) => setEventText(e.target.value)}
+              className={styles.modalInput}
+            />
+
+            <div className={styles.colors}>
+              {['#3b82f6', '#22c55e', '#f97316', '#e11d48', '#8b5cf6'].map(
+                (color) => (
+                  <div
+                    key={color}
+                    className={`${styles.colorOption} ${
+                      eventColor === color ? styles.selectedColor : ''
+                    }`}
+                    style={{ backgroundColor: color }}
+                    onClick={() => setEventColor(color)}
+                  />
+                ),
+              )}
+            </div>
+
+            <div className={styles.modalButtons}>
+              <button onClick={updateEvent}>Save</button>
+              <button onClick={deleteEditingEvent}>Delete</button>
+              <button onClick={() => setShowEditModal(false)}>Cancel</button>
             </div>
           </div>
         </div>
