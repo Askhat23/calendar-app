@@ -50,7 +50,8 @@ function Calendar() {
     setShowModal(true); /* Changes modal visibility to true. */
   };
 
-  // This function saves a new event into your calendar state, then resets the form and closes the modal
+  // This function saves a new event into your calendar state, then resets the form and closes the modal,
+  // does not need props because it uses data already stored in state - eventText, eventColor, selectedDay, events.
   // If event text is empty → stop function.
   // Converts the selected day into a standard format. Because it works well as an object key: events["2026-03-23"]
   // Creates an object describing the event.
@@ -59,14 +60,16 @@ function Calendar() {
     const formattedDate = format(selectedDay, 'yyyy-MM-dd');
     const newEvent = { text: eventText, color: eventColor };
 
-    // This updates the calendar data safely. (prev) - represents the previous events state.
+    // This updates the calendar data safely. (prev) - represents the previous events state for all days.
     setEvents((prev) => {
       const dayEvents =
         prev[formattedDate] || []; /* get events for selected day*/
+      /* Previous events preserved. For this specific date [formattedDate], 
+        create a new array of events that includes the old events for that day plus the new event. */
       return {
         ...prev,
         [formattedDate]: [...dayEvents, newEvent],
-      }; /* For this specific date, create a new array of events that includes the old events plus the new event. */
+      };
     });
     //  Reset form fields
     setEventText(''); /*clears input box.*/
@@ -76,16 +79,20 @@ function Calendar() {
 
   // This function deletes a specific event from a specific day in your calendar
   // Parameters day - date where event exists & index - position of event in the array
+  // day - Date where event exists, index - Position of event in the array
   const handleDeleteEvent = (day, index) => {
     const formattedDate = format(day, 'yyyy-MM-dd');
+    /*get existing events*/
     setEvents((prev) => {
       const dayEvents = prev[formattedDate] || [];
+      /* remove selected event. filter creates a new array without the event at given index.*/
       const updated = dayEvents.filter((_, i) => i !== index);
-
+      /*destructuring the prev object to remove the entire date key if no events*/
       if (updated.length === 0) {
         const { [formattedDate]: _, ...rest } = prev;
         return rest;
       }
+      /*Otherwise update normally. Keeps other dates unchanged.*/
       return { ...prev, [formattedDate]: updated };
     });
   };

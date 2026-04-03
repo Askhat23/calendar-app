@@ -40,7 +40,7 @@ function AddEventModal({
         </div>
 
         <div className={styles.modalButtons}>
-          <button onClick={saveEvent}>Add</button>
+          <button onClick={saveEvent}>Save</button>
           <button onClick={() => setShowModal(false)}>Cancel</button>
         </div>
       </div>
